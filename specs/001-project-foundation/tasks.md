@@ -63,7 +63,7 @@
 
 - [ ] T021 Perform a clean-checkout verification on Java 25 and capture wrapper command, test count, and exit status.
 - [X] T022 Review module dependency boundaries, license, generated files, Copilot instructions, documentation, and constitution compliance.
-- [X] T023 Resolve failures and rerun affected checks; do not weaken or disable tests.
+- [ ] T023 Resolve failures and rerun affected checks; do not weaken or disable tests.
 - [ ] T024 Present actual verification results, remaining risks, and the final diff for human approval. Do not commit, push, or proceed to the next milestone without explicit approval.
 
 ## Dependencies and Execution Order
@@ -87,6 +87,7 @@ Do not add Debezium runtime configuration, CDC event types or capture behavior, 
 - A deliberately failing extra JUnit test in an isolated session copy produced a Maven build failure; selecting a nonexistent test also produced a failure. No project tests were weakened or disabled.
 - The workflow YAML parsed and its triggers, Java 25 configuration, and wrapper command were checked; the Unix wrapper passed `bash -n`. The module POMs have no runtime dependencies or cycles.
 - With a fresh wrapper cache and no system Maven on `PATH`, the Windows wrapper downloaded and launched the pinned Maven 3.9.11 on JDK 25; distribution checksum verification was configured.
-- GitHub Actions has not run, and a clean Git checkout has not been tested: a local Git repository is initialized but no changes have been committed or pushed. T020, T021, and T024 remain open pending CI, a committed revision, and human review.
+- Commit `6666714` passed `clean verify` in fresh Windows and Linux clones: all six modules built and one test passed with no failures or skips. Linux used JDK 25, no system Maven, and a temporary `unzip` utility. Without `unzip`, the wrapper failed checksum validation because it switched from the configured ZIP to a tarball.
+- GitHub Actions had not run at the time of this verification. T020, T021, T023, and T024 remain open pending CI, resolution of the no-`unzip` wrapper failure, and human review.
 - Maven emits a JDK 25 deprecation warning for Guice's `sun.misc.Unsafe` usage, the compiler reports a missing empty main-classes directory, and structural modules produce empty-JAR warnings. These did not fail the build; the modules intentionally contain no runtime code.
 - The staged diff initially failed `git diff --cached --check` on Markdown hard-break whitespace; the affected Markdown was corrected and the check passed. The wrapper is staged executable and `.gitattributes` protects generated-file line endings.

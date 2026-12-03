@@ -1,0 +1,13 @@
+target/
+*.class
+*.jar
+*.log
+.env
+.env.*
+*.key
+*.pem
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

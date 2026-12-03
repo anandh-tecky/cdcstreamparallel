@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-03
 
-**Status:** In progress — the initial commit and fresh-clone builds are verified with a prerequisite, but a wrapper failure, GitHub Actions validation, and milestone approval remain outstanding.
+**Status:** In progress — fresh-clone builds and the push workflow passed with prerequisites, but a wrapper failure, pull-request CI validation, and milestone approval remain outstanding.
 
 ## Scope and constitution review
 
@@ -20,20 +20,21 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 | Fresh-clone verification | Pass with prerequisite; failure without it | Commit `6666714` passed `clean verify` in fresh Windows and Linux clones, with one test and no failures or skips. Linux used JDK 25, no system Maven, an initially empty wrapper cache, and a temporary `unzip`. The first Linux attempt without `unzip` failed. |
 | Spec Kit and Copilot | Pass for configuration | `specify check` succeeded; prerequisites resolve with `SPECIFY_FEATURE_DIRECTORY`; installed Copilot skill and shared Spec Kit manifest hashes match their generated files. Repository instructions reference the required documents. |
 | Git hygiene | Pass for inspected candidates; not a security guarantee | Generated Maven `target/` and local `.specify/feature.json` are ignored. Candidate text files were checked for selected credential patterns and local absolute paths; no matches found. `mvnw` is committed with executable mode and `.gitattributes` preserves generated script/manifest line endings. |
-| Workflow configuration | Pass for static inspection only | YAML parses; `main` push and pull-request triggers, Java 25, and wrapper verification are configured. GitHub Actions has not run. |
+| GitHub Actions | Partial | The `main` push workflow passed for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). Pull-request failure propagation has not been tested. |
 
 ## Pending checks and approval
 
 - **Clean checkout:** passed on Windows and Linux with `unzip`, but the first Linux attempt failed without `unzip`; resolve this before closing the build acceptance gate.
-- **GitHub Actions:** not run at the time of this verification. A pull-request failure-propagation run is also required by the approved specification.
+- **GitHub Actions:** the push workflow passed, but a pull-request failure-propagation run is still required by the approved specification.
 - **Commit and milestone approval:** the initial local commit was approved and created. Milestone approval is pending; do not begin POC 1.
 - **Repository history:** the supplied GitHub `main` contains an initial `LICENSE` commit unrelated to the local root commit. Preserve both histories when integrating.
 
 ## Warnings and risks
 
 - Maven 3.9.11 emits a Java 25 `sun.misc.Unsafe` deprecation warning from Guice. The compiler reports a missing empty main-classes directory, and the empty placeholder modules produce empty-JAR warnings. The build succeeds; these warnings remain to be reassessed when modules gain code.
+- The GitHub Actions run warned that `actions/setup-java` v4 and its Node.js 20 runtime are deprecated.
 - Without `unzip`, the generated Unix wrapper chooses a tarball but checks it against the ZIP checksum. `unzip` is a documented workaround, not a resolution.
 - The first Windows clone attempt failed because the intentionally restricted `PATH` omitted PowerShell, which the wrapper needs. The rerun included PowerShell but excluded system Maven and passed.
-- The dependency and action choices are documented in [research.md](research.md), but CI execution and future full dependency compatibility are unverified.
+- The dependency and action choices are documented in [research.md](research.md), but pull-request CI behavior and future full dependency compatibility are unverified.
 - Secret-pattern checks cannot prove the absence of all secrets; human review remains required.
 - AWS Emulator cannot prove RDS replication, failover, or performance behavior. Actual RDS and Kubernetes tests are future release gates, not POC 0 results.

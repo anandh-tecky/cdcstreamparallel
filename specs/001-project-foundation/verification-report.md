@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-03
 
-**Status:** In progress — fresh-clone builds and the push workflow passed with prerequisites, but a wrapper failure, pull-request CI validation, and milestone approval remain outstanding.
+**Status:** In progress — the no-`unzip` wrapper fix passed local verification; verification of the committed fix, pull-request CI validation, and milestone approval remain outstanding.
 
 ## Scope and constitution review
 
@@ -16,15 +16,15 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 | JUnit | Pass | One test executed; zero failures, errors, or skips. An intentionally failing test in an isolated copy produced a Maven failure. |
 | Java minimum | Pass | JDK 17 wrapper validation exited nonzero at Maven Enforcer with the configured Java 25 message. |
 | Modules and boundaries | Pass for current skeleton | Six module POMs inherit the parent; `cdc-core` has only a test-scoped JUnit dependency; no runtime module dependencies or cycles exist. Architecture boundaries for future code are not automatically enforced. |
-| Wrapper | Partial | Maven 3.9.11 and wrapper 3.3.4 are pinned with distribution SHA-256. Fresh downloads succeeded without system Maven on Windows and on Linux with `unzip`. Without `unzip`, the Unix wrapper failed checksum validation because it selected a tarball instead of the configured ZIP. |
+| Wrapper | Local fix passed; committed verification pending | Maven 3.9.11 and wrapper 3.3.4 are pinned with separate ZIP and tarball SHA-256 values. On 2026-12-07, fresh downloads succeeded without system Maven on Windows and on Linux with and without `unzip`. The no-`unzip` regression rejects missing and incorrect tarball checksums. |
 | Fresh-clone verification | Pass with prerequisite; failure without it | Commit `6666714` passed `clean verify` in fresh Windows and Linux clones, with one test and no failures or skips. Linux used JDK 25, no system Maven, an initially empty wrapper cache, and a temporary `unzip`. The first Linux attempt without `unzip` failed. |
 | Spec Kit and Copilot | Pass for configuration | `specify check` succeeded; prerequisites resolve with `SPECIFY_FEATURE_DIRECTORY`; installed Copilot skill and shared Spec Kit manifest hashes match their generated files. Repository instructions reference the required documents. |
 | Git hygiene | Pass for inspected candidates; not a security guarantee | Generated Maven `target/` and local `.specify/feature.json` are ignored. Candidate text files were checked for selected credential patterns and local absolute paths; no matches found. `mvnw` is committed with executable mode and `.gitattributes` preserves generated script/manifest line endings. |
-| GitHub Actions | Partial | The `main` push workflow passed for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). Pull-request failure propagation has not been tested. |
+| GitHub Actions | Partial | The `main` push workflow passed for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). The added wrapper regression and pull-request failure propagation have not been tested on GitHub Actions. |
 
 ## Pending checks and approval
 
-- **Clean checkout:** passed on Windows and Linux with `unzip`, but the first Linux attempt failed without `unzip`; resolve this before closing the build acceptance gate.
+- **Clean checkout:** commit `6666714` passed on Windows and Linux with `unzip`, but failed without it. The fix passed Linux working-tree verification without `unzip`; repeat from a fresh clone of the final committed revision.
 - **GitHub Actions:** the push workflow passed, but a pull-request failure-propagation run is still required by the approved specification.
 - **Commit and milestone approval:** the initial local commit was approved and created. Milestone approval is pending; do not begin POC 1.
 - **Repository history:** the supplied GitHub `main` contains an initial `LICENSE` commit unrelated to the local root commit. Preserve both histories when integrating.
@@ -33,7 +33,7 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 
 - Maven 3.9.11 emits a Java 25 `sun.misc.Unsafe` deprecation warning from Guice. The compiler reports a missing empty main-classes directory, and the empty placeholder modules produce empty-JAR warnings. The build succeeds; these warnings remain to be reassessed when modules gain code.
 - The GitHub Actions run warned that `actions/setup-java` v4 and its Node.js 20 runtime are deprecated.
-- Without `unzip`, the generated Unix wrapper chooses a tarball but checks it against the ZIP checksum. `unzip` is a documented workaround, not a resolution.
+- The generated Unix wrapper required a project-specific tarball checksum extension. Regenerating the wrapper or changing Maven versions must preserve the extension and update both checksums; see [research.md](research.md).
 - The first Windows clone attempt failed because the intentionally restricted `PATH` omitted PowerShell, which the wrapper needs. The rerun included PowerShell but excluded system Maven and passed.
 - The dependency and action choices are documented in [research.md](research.md), but pull-request CI behavior and future full dependency compatibility are unverified.
 - Secret-pattern checks cannot prove the absence of all secrets; human review remains required.

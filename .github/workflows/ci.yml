@@ -18,5 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Test wrapper without unzip
+        run: sh ./scripts/test-wrapper-without-unzip.sh
       - name: Verify
         run: bash ./mvnw --batch-mode --no-transfer-progress clean verify

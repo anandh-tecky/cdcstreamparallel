@@ -91,3 +91,10 @@ Do not add Debezium runtime configuration, CDC event types or capture behavior, 
 - GitHub Actions passed the push workflow for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). Pull-request failure propagation is not yet verified. T020, T021, T023, and T024 remain open pending that check, resolution of the no-`unzip` wrapper failure, and human review.
 - Maven emits a JDK 25 deprecation warning for Guice's `sun.misc.Unsafe` usage, the compiler reports a missing empty main-classes directory, and structural modules produce empty-JAR warnings. These did not fail the build; the modules intentionally contain no runtime code.
 - The staged diff initially failed `git diff --cached --check` on Markdown hard-break whitespace; the affected Markdown was corrected and the check passed. The wrapper is staged executable and `.gitattributes` protects generated-file line endings.
+
+## Verification results — 2026-12-07
+
+- The no-`unzip` regression failed first with the expected checksum error, then passed after adding a separate tarball checksum. It also confirms that a missing or incorrect tarball checksum fails explicitly.
+- With JDK 25, no `unzip`, no system Maven on `PATH`, and a fresh wrapper cache, Linux `./mvnw --batch-mode --no-transfer-progress clean verify` passed for all six modules; one test ran with no failures, errors, or skips. This was the working tree, not a clean clone of the changed revision.
+- The Unix ZIP path succeeded with `unzip` and a fresh cache. Windows JDK 25 `mvnw.cmd --batch-mode --no-transfer-progress clean verify` also passed with a fresh wrapper cache; one test ran with no failures, errors, or skips.
+- The changed wrapper regression is configured in CI but has not yet run on GitHub Actions. A pull-request failure-propagation check, a fresh clone of the final committed changes, and human approval remain outstanding.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-03
 
-**Status:** In progress — the no-`unzip` wrapper fix passed local verification; verification of the committed fix, pull-request CI validation, and milestone approval remain outstanding.
+**Status:** In progress — the wrapper fix passed local and pull-request verification, including deliberate failure propagation; final clean-clone verification and milestone approval remain outstanding.
 
 ## Scope and constitution review
 
@@ -20,12 +20,12 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 | Fresh-clone verification | Pass with prerequisite; failure without it | Commit `6666714` passed `clean verify` in fresh Windows and Linux clones, with one test and no failures or skips. Linux used JDK 25, no system Maven, an initially empty wrapper cache, and a temporary `unzip`. The first Linux attempt without `unzip` failed. |
 | Spec Kit and Copilot | Pass for configuration | `specify check` succeeded; prerequisites resolve with `SPECIFY_FEATURE_DIRECTORY`; installed Copilot skill and shared Spec Kit manifest hashes match their generated files. Repository instructions reference the required documents. |
 | Git hygiene | Pass for inspected candidates; not a security guarantee | Generated Maven `target/` and local `.specify/feature.json` are ignored. Candidate text files were checked for selected credential patterns and local absolute paths; no matches found. `mvnw` is committed with executable mode and `.gitattributes` preserves generated script/manifest line endings. |
-| GitHub Actions | Partial | The `main` push workflow passed for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). The added wrapper regression and pull-request failure propagation have not been tested on GitHub Actions. |
+| GitHub Actions | Pass for observed PR runs | The wrapper regression and Maven verification passed on the pull request ([run 47743449743](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743449743)). A separately approved temporary test produced the expected assertion and failed the verification job ([run 47743483138](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743483138)); the probe was then removed. |
 
 ## Pending checks and approval
 
 - **Clean checkout:** commit `6666714` passed on Windows and Linux with `unzip`, but failed without it. The fix passed Linux working-tree verification without `unzip`; repeat from a fresh clone of the final committed revision.
-- **GitHub Actions:** the push workflow passed, but a pull-request failure-propagation run is still required by the approved specification.
+- **GitHub Actions:** the passing PR and intentional-failure runs were verified; the final PR revision must also pass.
 - **Commit and milestone approval:** the initial local commit was approved and created. Milestone approval is pending; do not begin POC 1.
 - **Repository history:** the supplied GitHub `main` contains an initial `LICENSE` commit unrelated to the local root commit. Preserve both histories when integrating.
 
@@ -35,6 +35,6 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 - The GitHub Actions run warned that `actions/setup-java` v4 and its Node.js 20 runtime are deprecated.
 - The generated Unix wrapper required a project-specific tarball checksum extension. Regenerating the wrapper or changing Maven versions must preserve the extension and update both checksums; see [research.md](research.md).
 - The first Windows clone attempt failed because the intentionally restricted `PATH` omitted PowerShell, which the wrapper needs. The rerun included PowerShell but excluded system Maven and passed.
-- The dependency and action choices are documented in [research.md](research.md), but pull-request CI behavior and future full dependency compatibility are unverified.
+- The dependency and action choices are documented in [research.md](research.md); future full dependency compatibility remains unverified.
 - Secret-pattern checks cannot prove the absence of all secrets; human review remains required.
 - AWS Emulator cannot prove RDS replication, failover, or performance behavior. Actual RDS and Kubernetes tests are future release gates, not POC 0 results.

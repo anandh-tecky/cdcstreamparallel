@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-07
 
-**Status:** In progress — the wrapper fix passed clean-clone and pull-request verification, including deliberate failure propagation; human milestone approval remains outstanding.
+**Status:** Approved — the wrapper fix passed clean-clone and pull-request verification, including deliberate failure propagation; the user approved POC 0 and PR #1 was merged on 2026-12-07.
 
 ## Scope and constitution review
 
@@ -25,9 +25,9 @@ The approved specification, plan, tasks, constitution, architecture, and reposit
 ## Pending checks and approval
 
 - **Clean checkout:** the committed wrapper fix passed Linux fresh-clone verification without `unzip`.
-- **GitHub Actions:** passing PR and intentional-failure runs were verified; check the final documentation-only revision too.
-- **Commit and milestone approval:** the initial local commit was approved and created. Milestone approval is pending; do not begin POC 1.
-- **Repository history:** the supplied GitHub `main` contains an initial `LICENSE` commit unrelated to the local root commit. Preserve both histories when integrating.
+- **GitHub Actions:** passing PR and intentional-failure runs were verified; the final documentation-only revision also passed ([run 47743748001](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743748001)).
+- **Milestone approval:** the user approved POC 0 and PR #1, which was merged. POC 1 implementation still requires its own approved specification, plan, and tasks.
+- **Repository history:** the initially unrelated GitHub and local histories were merged without rewriting either history.
 
 ## Warnings and risks
 

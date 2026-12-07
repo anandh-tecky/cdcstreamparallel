@@ -16,7 +16,7 @@ Windows:
 
 Linux/macOS:
 
-Install `unzip` before the first wrapper run. Without it, the generated wrapper falls back to a tarball that does not match the configured ZIP checksum.
+The wrapper verifies the checksum of either the ZIP distribution or, when `unzip` is unavailable, the tarball.
 
 ```sh
 sh ./mvnw --batch-mode clean verify

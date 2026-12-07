@@ -57,13 +57,13 @@
 
 - [X] T018 Add `.github/workflows/ci.yml` for pull requests and pushes to the default branch, using a verified Java 25 setup action and the Maven Wrapper clean verification lifecycle.
 - [X] T019 Ensure CI does not require AWS credentials, AWS resources, LocalStack, or external messaging services.
-- [ ] T020 Validate workflow YAML and, where available, run the workflow on a pull request or equivalent CI environment; record results without claiming an unrun workflow passed.
+- [X] T020 Validate workflow YAML and, where available, run the workflow on a pull request or equivalent CI environment; record results without claiming an unrun workflow passed.
 
 ## Phase 4: Foundation review and acceptance (P1)
 
-- [ ] T021 Perform a clean-checkout verification on Java 25 and capture wrapper command, test count, and exit status.
+- [X] T021 Perform a clean-checkout verification on Java 25 and capture wrapper command, test count, and exit status.
 - [X] T022 Review module dependency boundaries, license, generated files, Copilot instructions, documentation, and constitution compliance.
-- [ ] T023 Resolve failures and rerun affected checks; do not weaken or disable tests.
+- [X] T023 Resolve failures and rerun affected checks; do not weaken or disable tests.
 - [ ] T024 Present actual verification results, remaining risks, and the final diff for human approval. Do not commit, push, or proceed to the next milestone without explicit approval.
 
 ## Dependencies and Execution Order
@@ -88,6 +88,14 @@ Do not add Debezium runtime configuration, CDC event types or capture behavior, 
 - The workflow YAML parsed and its triggers, Java 25 configuration, and wrapper command were checked; the Unix wrapper passed `bash -n`. The module POMs have no runtime dependencies or cycles.
 - With a fresh wrapper cache and no system Maven on `PATH`, the Windows wrapper downloaded and launched the pinned Maven 3.9.11 on JDK 25; distribution checksum verification was configured.
 - Commit `6666714` passed `clean verify` in fresh Windows and Linux clones: all six modules built and one test passed with no failures or skips. Linux used JDK 25, no system Maven, and a temporary `unzip` utility. Without `unzip`, the wrapper failed checksum validation because it switched from the configured ZIP to a tarball.
-- GitHub Actions passed the push workflow for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). Pull-request failure propagation is not yet verified. T020, T021, T023, and T024 remain open pending that check, resolution of the no-`unzip` wrapper failure, and human review.
+- GitHub Actions passed the push workflow for commit `f4f8d53` ([run 47120194534](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47120194534)). At that point, pull-request failure propagation and the no-`unzip` wrapper failure remained open.
 - Maven emits a JDK 25 deprecation warning for Guice's `sun.misc.Unsafe` usage, the compiler reports a missing empty main-classes directory, and structural modules produce empty-JAR warnings. These did not fail the build; the modules intentionally contain no runtime code.
 - The staged diff initially failed `git diff --cached --check` on Markdown hard-break whitespace; the affected Markdown was corrected and the check passed. The wrapper is staged executable and `.gitattributes` protects generated-file line endings.
+
+## Verification results — 2026-12-07
+
+- The no-`unzip` regression failed first with the expected checksum error, then passed after adding a separate tarball checksum. It also confirms that a missing or incorrect tarball checksum fails explicitly.
+- With JDK 25, no `unzip`, no system Maven on `PATH`, and a fresh wrapper cache, Linux `./mvnw --batch-mode --no-transfer-progress clean verify` passed for all six modules; one test ran with no failures, errors, or skips. This was the working tree, not a clean clone of the changed revision.
+- The Unix ZIP path succeeded with `unzip` and a fresh cache. Windows JDK 25 `mvnw.cmd --batch-mode --no-transfer-progress clean verify` also passed with a fresh wrapper cache; one test ran with no failures, errors, or skips.
+- The wrapper regression and verification passed on pull request #1 ([run 47743449743](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743449743)). A separately approved temporary failing test caused the PR workflow to fail for its expected assertion ([run 47743483138](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743483138)); after removing the probe the PR passed again ([run 47743585834](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743585834)).
+- A fresh Linux clone of commit `8582421`, using JDK 25 with neither system Maven nor `unzip` on `PATH` and a fresh wrapper cache, passed `./mvnw --batch-mode --no-transfer-progress clean verify` with exit 0; one test ran without failures, errors, or skips. Human milestone approval remains outstanding.

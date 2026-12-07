@@ -61,7 +61,7 @@
 
 ## Phase 4: Foundation review and acceptance (P1)
 
-- [ ] T021 Perform a clean-checkout verification on Java 25 and capture wrapper command, test count, and exit status.
+- [X] T021 Perform a clean-checkout verification on Java 25 and capture wrapper command, test count, and exit status.
 - [X] T022 Review module dependency boundaries, license, generated files, Copilot instructions, documentation, and constitution compliance.
 - [X] T023 Resolve failures and rerun affected checks; do not weaken or disable tests.
 - [ ] T024 Present actual verification results, remaining risks, and the final diff for human approval. Do not commit, push, or proceed to the next milestone without explicit approval.
@@ -97,5 +97,5 @@ Do not add Debezium runtime configuration, CDC event types or capture behavior, 
 - The no-`unzip` regression failed first with the expected checksum error, then passed after adding a separate tarball checksum. It also confirms that a missing or incorrect tarball checksum fails explicitly.
 - With JDK 25, no `unzip`, no system Maven on `PATH`, and a fresh wrapper cache, Linux `./mvnw --batch-mode --no-transfer-progress clean verify` passed for all six modules; one test ran with no failures, errors, or skips. This was the working tree, not a clean clone of the changed revision.
 - The Unix ZIP path succeeded with `unzip` and a fresh cache. Windows JDK 25 `mvnw.cmd --batch-mode --no-transfer-progress clean verify` also passed with a fresh wrapper cache; one test ran with no failures, errors, or skips.
-- The wrapper regression and verification passed on pull request #1 ([run 47743449743](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743449743)). A separately approved temporary failing test caused the PR workflow to fail for its expected assertion ([run 47743483138](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743483138)); the probe was then removed.
-- A fresh clone of the final committed changes and human milestone approval remain outstanding.
+- The wrapper regression and verification passed on pull request #1 ([run 47743449743](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743449743)). A separately approved temporary failing test caused the PR workflow to fail for its expected assertion ([run 47743483138](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743483138)); after removing the probe the PR passed again ([run 47743585834](https://github.com/anandh-tecky/cdcstreamparallel/actions/runs/47743585834)).
+- A fresh Linux clone of commit `8582421`, using JDK 25 with neither system Maven nor `unzip` on `PATH` and a fresh wrapper cache, passed `./mvnw --batch-mode --no-transfer-progress clean verify` with exit 0; one test ran without failures, errors, or skips. Human milestone approval remains outstanding.
